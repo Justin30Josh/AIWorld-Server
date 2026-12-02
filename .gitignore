@@ -1,0 +1,26 @@
+# Ignore everything by default
+/*
+
+# Project documentation
+!/.gitignore
+!/README.txt
+!/PROJECT_CONTEXT.md
+!/CHANGELOG.md
+
+# Pawn source code
+!/gamemodes/
+/gamemodes/**
+!/gamemodes/**/
+!/gamemodes/**/*.pwn
+!/gamemodes/**/*.inc
+
+# Private database connection settings
+/gamemodes/aiworld/core/settings.inc
+
+# Database schema and migrations
+!/database/
+/database/*
+!/database/aiworld.sql
+!/database/upgrade_existing.sql
+!/database/migrations/
+!/database/migrations/*.sql
