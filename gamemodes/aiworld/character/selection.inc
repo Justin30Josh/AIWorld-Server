@@ -38,54 +38,55 @@ RenderCharacterSelection(playerid)
     format(subtitle, sizeof(subtitle), "%s  -  %d / %d slots used", AccountName[playerid], CharacterSelectionCount[playerid], MAX_ACCOUNT_CHARACTERS);
     SelectorFrame(playerid, "Choose your character", subtitle);
 
-    // Keep content within x=76..564, y=110..406. Background alone is full screen.
-    SelectorRect(playerid, 76.0, 174.0, 208.0, 206.0, UI_CARD);
-    SelectorText(playerid, 87.0, 181.0, "YOUR CHARACTERS", 0.19, UI_MUTED);
+    // Content stays inside x=96..544 and y=108..410 on the nominal canvas.
+    SelectorRect(playerid, 96.0, 174.0, 192.0, 207.0, UI_CARD);
+    SelectorText(playerid, 106.0, 181.0, "YOUR CHARACTERS", 0.18, UI_MUTED);
     for (new i = 0; i < MAX_ACCOUNT_CHARACTERS; i++)
     {
-        new Float:y = 199.0 + float(i) * 47.0;
-        SelectorRect(playerid, 84.0, y, 192.0, 41.0, i == selected ? UI_SECONDARY : UI_PREVIEW, i + 1);
-        if (i == selected) SelectorRect(playerid, 84.0, y, 2.0, 41.0, UI_ACCENT);
+        new Float:y = 198.0 + float(i) * 45.0;
+        SelectorRect(playerid, 104.0, y, 176.0, 39.0,
+            i == selected ? UI_SECONDARY : UI_PREVIEW, i + 1);
+        if (i == selected) SelectorRect(playerid, 108.0, y + 5.0, 2.0, 29.0, UI_ACCENT);
         format(label, sizeof(label), "%02d", i + 1);
-        SelectorText(playerid, 93.0, y + 6.0, label, 0.19, i == selected ? UI_ACCENT : UI_MUTED);
+        SelectorText(playerid, 116.0, y + 6.0, label, 0.18, i == selected ? UI_ACCENT : UI_MUTED);
         if (i < CharacterSelectionCount[playerid])
         {
-            SelectorText(playerid, 116.0, y + 6.0, CharacterSelectionNames[playerid][i],
-                strlen(CharacterSelectionNames[playerid][i]) > 18 ? 0.15 : 0.19, UI_WHITE);
+            SelectorText(playerid, 138.0, y + 6.0, CharacterSelectionNames[playerid][i],
+                strlen(CharacterSelectionNames[playerid][i]) > 18 ? 0.14 : 0.18, UI_WHITE);
             format(label, sizeof(label), "%s - Age %d", CharacterSelectionGender[playerid][i], CharacterSelectionAge[playerid][i]);
-            SelectorText(playerid, 116.0, y + 23.0, label, 0.17, UI_MUTED);
+            SelectorText(playerid, 138.0, y + 22.0, label, 0.16, UI_MUTED);
         }
         else
         {
-            SelectorText(playerid, 116.0, y + 6.0, "Available slot", 0.19, UI_WHITE);
-            SelectorText(playerid, 116.0, y + 23.0, "New character", 0.17, UI_MUTED);
+            SelectorText(playerid, 138.0, y + 6.0, "Available slot", 0.18, UI_WHITE);
+            SelectorText(playerid, 138.0, y + 22.0, "Create a character", 0.16, UI_MUTED);
         }
     }
-    SelectorButton(playerid, 84.0, 346.0, 192.0, "Simple mode", HUD_ACTION_SIMPLE, UI_SECONDARY);
+    SelectorButton(playerid, 104.0, 346.0, 176.0, "Simple mode", HUD_ACTION_SIMPLE, UI_SECONDARY);
 
-    SelectorRect(playerid, 296.0, 174.0, 268.0, 206.0, UI_CARD);
+    SelectorRect(playerid, 300.0, 174.0, 244.0, 207.0, UI_CARD);
     if (selected < CharacterSelectionCount[playerid])
     {
-        // Narrow portrait preview, not the entire wide panel.
-        SelectorModel(playerid, 382.0, 180.0, 96.0, 128.0, CharacterSelectionSkin[playerid][selected]);
-        SelectorText(playerid, 430.0, 313.0, CharacterSelectionNames[playerid][selected], 0.23, UI_WHITE, true);
+        SelectorModel(playerid, 372.0, 179.0, 100.0, 130.0, CharacterSelectionSkin[playerid][selected]);
+        SelectorText(playerid, 422.0, 314.0, CharacterSelectionNames[playerid][selected],
+            strlen(CharacterSelectionNames[playerid][selected]) > 18 ? 0.20 : 0.23, UI_WHITE, true);
         format(label, sizeof(label), "%s - Age %d - $%d", CharacterSelectionGender[playerid][selected],
             CharacterSelectionAge[playerid][selected], CharacterSelectionCash[playerid][selected]);
-        SelectorText(playerid, 430.0, 330.0, label, 0.18, UI_ACCENT, true);
+        SelectorText(playerid, 422.0, 330.0, label, 0.17, UI_ACCENT, true);
         if (CharacterSelectionIDs[playerid][selected] == LastPlayedCharacter[playerid])
-            SelectorButton(playerid, 306.0, 346.0, 248.0, "Resume character", HUD_ACTION_ENTER);
-        else SelectorButton(playerid, 306.0, 346.0, 248.0, "Enter world", HUD_ACTION_ENTER);
+            SelectorButton(playerid, 314.0, 346.0, 216.0, "Resume character", HUD_ACTION_ENTER);
+        else SelectorButton(playerid, 314.0, 346.0, 216.0, "Enter world", HUD_ACTION_ENTER);
     }
     else
     {
-        SelectorRect(playerid, 382.0, 180.0, 96.0, 128.0, UI_PREVIEW);
-        SelectorText(playerid, 430.0, 218.0, "+", 0.65, UI_ACCENT, true);
-        SelectorText(playerid, 430.0, 313.0, "A new story awaits", 0.23, UI_WHITE, true);
-        SelectorText(playerid, 430.0, 330.0, "Identity / Appearance", 0.18, UI_MUTED, true);
-        SelectorButton(playerid, 306.0, 346.0, 248.0, "Create character", HUD_ACTION_ENTER);
+        SelectorRect(playerid, 372.0, 179.0, 100.0, 130.0, UI_PREVIEW);
+        SelectorText(playerid, 422.0, 217.0, "+", 0.60, UI_ACCENT, true);
+        SelectorText(playerid, 422.0, 314.0, "A new story awaits", 0.22, UI_WHITE, true);
+        SelectorText(playerid, 422.0, 330.0, "Identity / Appearance", 0.17, UI_MUTED, true);
+        SelectorButton(playerid, 314.0, 346.0, 216.0, "Create character", HUD_ACTION_ENTER);
     }
-    SelectorText(playerid, 320.0, 389.0, "Simple mode: list view without previews", 0.16, UI_MUTED, true);
-    SelectorText(playerid, 320.0, 402.0, "/characters: switch character  /  /simpleui: change menu mode", 0.15, UI_MUTED, true);
+    SelectorText(playerid, UI_CENTER_X, 388.0, "Simple mode: list view without previews", 0.15, UI_MUTED, true);
+    SelectorText(playerid, UI_CENTER_X, 402.0, "/characters: switch  /  /simpleui: menu mode", 0.15, UI_MUTED, true);
     DisplaySelector(playerid);
     return 1;
 }

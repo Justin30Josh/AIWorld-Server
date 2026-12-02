@@ -9,6 +9,7 @@
 forward bool:ReserveAccountLookup(playerid);
 forward bool:CanRegisterUsername(playerid);
 forward bool:ReleaseCharacterName(playerid);
+forward bool:LoadAdminAccess(playerid);
 
 #include "aiworld/account/account.inc"
 #include "aiworld/account/security.inc"
@@ -19,11 +20,16 @@ forward bool:ReleaseCharacterName(playerid);
 #define MAX_ACCOUNT_CHARACTERS 3
 
 #include "aiworld/player/spawn.inc"
+#include "aiworld/ui/theme.inc"
+#include "aiworld/ui/components.inc"
 #include "aiworld/ui/selector.inc"
 #include "aiworld/character/character.inc"
 #include "aiworld/character/selection.inc"
 #include "aiworld/character/creation.inc"
 #include "aiworld/character/switch.inc"
+#include "aiworld/admin/permissions.inc"
+#include "aiworld/admin/moderation.inc"
+#include "aiworld/admin/menu.inc"
 
 new CharacterSaveTimer;
 new AuthCleanupTimer;
@@ -38,6 +44,13 @@ public OnGameModeInit()
 {
     if (!ConnectDatabase())
     {
+        SendRconCommand("exit");
+        return 1;
+    }
+
+    if (!CheckAdminSchema())
+    {
+        print("[ADMIN] Missing administration tables. Run database/migrations/001_administration.sql.");
         SendRconCommand("exit");
         return 1;
     }
@@ -129,6 +142,8 @@ public OnPlayerSpawn(playerid)
 public OnPlayerDeath(playerid, killerid, WEAPON:reason)
 {
     SwitchConfirmation[playerid] = false;
+    AdminDuty[playerid] = false;
+    AdminMenuOpen[playerid] = false;
     if (CharacterReady[playerid])
     {
         PrepareCharacterRespawn(playerid);
@@ -176,6 +191,7 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         }
     }
 
+    if (HandleAdminDialog(playerid, dialogid, response, listitem)) return 1;
     if (HandleSimpleSelectorDialog(playerid, dialogid, response, listitem)) return 1;
     if (HandleCharacterSwitchDialog(playerid, dialogid, response)) return 1;
     return HandleCharacterDialog(playerid, dialogid, response, listitem, inputtext);
@@ -183,6 +199,7 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 
 public OnPlayerCommandText(playerid, cmdtext[])
 {
+    if (HandleAdminCommand(playerid, cmdtext)) return 1;
     if (!strcmp(cmdtext, "/simpleui", true))
     {
         if (AccountState[playerid] != ACCOUNT_AUTHENTICATED) return 1;
@@ -206,7 +223,11 @@ public OnPlayerCommandText(playerid, cmdtext[])
     }
     if (!strcmp(cmdtext, "/characters", true) || !strcmp(cmdtext, "/switchchar", true))
     {
-        if (AccountState[playerid] == ACCOUNT_AUTHENTICATED && CharacterReady[playerid]) ShowCharacterSwitchMenu(playerid);
+        if (AccountState[playerid] == ACCOUNT_AUTHENTICATED && CharacterReady[playerid])
+        {
+            AdminMenuOpen[playerid] = false;
+            ShowCharacterSwitchMenu(playerid);
+        }
         return 1;
     }
     return 0;

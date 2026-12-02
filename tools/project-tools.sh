@@ -11,7 +11,7 @@ cd "$root" || exit 1
 # Best-effort checks, not a substitute for reviewing source before sharing.
 allowed_path() {
     case "$1" in
-        .gitignore|.gitattributes|README.txt|PROJECT_CONTEXT.md|CHANGELOG.md|AIWorld_Tools.bat|Export_Source.bat|tools/project-tools.sh|database/aiworld.sql|database/upgrade_existing.sql|database/migrations/*.sql) return 0 ;;
+        .gitignore|.gitattributes|README.txt|PROJECT_CONTEXT.md|CHANGELOG.md|ROADMAP.md|AIWorld_Tools.bat|Export_Source.bat|tools/project-tools.sh|database/aiworld.sql|database/upgrade_existing.sql|database/migrations/*.sql) return 0 ;;
         gamemodes/aiworld/core/settings.inc) return 1 ;;
         gamemodes/*.pwn|gamemodes/*.inc) return 0 ;;
         *) return 1 ;;
@@ -30,7 +30,7 @@ check_content() {
         if [[ "$path" == database/aiworld.sql ]] && printf '%s\n' "$data" | grep -iE '(INSERT|REPLACE)[[:space:]]+(IGNORE[[:space:]]+)?INTO[[:space:]]+' >/dev/null; then
             echo 'Blocked: database/aiworld.sql must be schema-only.'; return 1
         fi
-        if printf '%s\n' "$data" | grep -iE '(INSERT|REPLACE)[[:space:]]+(IGNORE[[:space:]]+)?INTO[[:space:]]+(`?[[:alnum:]_]+`?\.)?`?(accounts|characters|account_login_attempts|account_registration_attempts)`?([[:space:](]|$)' >/dev/null; then
+        if printf '%s\n' "$data" | grep -iE '(INSERT|REPLACE)[[:space:]]+(IGNORE[[:space:]]+)?INTO[[:space:]]+(`?[[:alnum:]_]+`?\.)?`?(accounts|characters|account_login_attempts|account_registration_attempts|account_bans|admin_actions)`?([[:space:](]|$)' >/dev/null; then
             echo "Blocked: possible live player or authentication records in $path"; return 1
         fi
     fi

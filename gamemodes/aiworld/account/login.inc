@@ -4,7 +4,7 @@ ShowLoginMessage(playerid, const feedback[])
     AccountState[playerid] = ACCOUNT_LOGIN;
     ShowMenuBackdrop(playerid, "Sign in", "Your journey starts here");
     new message[384];
-    format(message, sizeof(message), "{F0CB73}Account: %s{FFFFFF}\n\nEnter your password to continue.", AccountName[playerid]);
+    format(message, sizeof(message), "{E8BF6A}Account: %s{FFFFFF}\n\nEnter your password to continue.", AccountName[playerid]);
     if (feedback[0] != EOS)
     {
         strcat(message, "\n\n{F5A5A5}", sizeof(message));

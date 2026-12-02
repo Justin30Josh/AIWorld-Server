@@ -36,9 +36,9 @@ bool:IsValidCharacterName(const name[])
 ShowCharacterNameMessage(playerid, const feedback[])
 {
     CharacterCreationStep[playerid] = DIALOG_CHARACTER_NAME;
-    ShowMenuBackdrop(playerid, "Create a character", "Step 1 of 4 - Name");
+    ShowMenuBackdrop(playerid, "Create a character", "Step 1 of 5 - Name");
     new message[320];
-    format(message, sizeof(message), "{F0CB73}Your roleplay identity{FFFFFF}\n\nEnter your first and last name (3 to 24 characters).\nExample: Juan_DelaCruz\nUse one underscore between the names.");
+    format(message, sizeof(message), "{E8BF6A}Your roleplay identity{FFFFFF}\n\nEnter your first and last name (3 to 24 characters).\nExample: Juan_DelaCruz\nUse one underscore between the names.");
     if (feedback[0] != EOS)
     {
         strcat(message, "\n\n{F5A5A5}", sizeof(message));
@@ -56,7 +56,7 @@ ShowCharacterName(playerid)
 ShowCharacterGender(playerid)
 {
     CharacterCreationStep[playerid] = DIALOG_CHARACTER_GENDER;
-    ShowMenuBackdrop(playerid, "Create a character", "Step 2 of 4 - Gender");
+    ShowMenuBackdrop(playerid, "Create a character", "Step 2 of 5 - Gender");
     ShowPlayerDialog(playerid, DIALOG_CHARACTER_GENDER, DIALOG_STYLE_LIST,
         "AIWorld | Gender", "Male\nFemale", "Next", "Back");
 }
@@ -64,9 +64,9 @@ ShowCharacterGender(playerid)
 ShowCharacterAgeMessage(playerid, const feedback[])
 {
     CharacterCreationStep[playerid] = DIALOG_CHARACTER_AGE;
-    ShowMenuBackdrop(playerid, "Create a character", "Step 3 of 4 - Age");
+    ShowMenuBackdrop(playerid, "Create a character", "Step 3 of 5 - Age");
     new message[200];
-    format(message, sizeof(message), "{F0CB73}Character age{FFFFFF}\n\nEnter an age from 18 to 80.");
+    format(message, sizeof(message), "{E8BF6A}Character age{FFFFFF}\n\nEnter an age from 18 to 80.");
     if (feedback[0] != EOS)
     {
         strcat(message, "\n\n{F5A5A5}", sizeof(message));
@@ -85,11 +85,11 @@ ShowCharacterReview(playerid, skin)
 {
     PendingStarterSkin[playerid] = skin;
     CharacterCreationStep[playerid] = DIALOG_CHARACTER_CONFIRM;
-    ShowMenuBackdrop(playerid, "Review your character", "Confirm to create your character");
+    ShowMenuBackdrop(playerid, "Review your character", "Step 5 of 5 - Review");
     new message[256], gender[7];
     if (CharacterGender[playerid] == 0) format(gender, sizeof(gender), "Male");
     else format(gender, sizeof(gender), "Female");
-    format(message, sizeof(message), "{F0CB73}%s{FFFFFF}\n\nGender: %s\nAge: %d\nAppearance: Style %03d\n\nCreate this character?", CharacterName[playerid], gender, PendingCharacterAge[playerid], skin);
+    format(message, sizeof(message), "{E8BF6A}%s{FFFFFF}\n\nGender: %s\nAge: %d\nAppearance: Style %03d\n\nCreate this character?", CharacterName[playerid], gender, PendingCharacterAge[playerid], skin);
     ShowPlayerDialog(playerid, DIALOG_CHARACTER_CONFIRM, DIALOG_STYLE_MSGBOX,
         "AIWorld | Confirm creation", message, "Create", "Back");
 }

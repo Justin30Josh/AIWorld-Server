@@ -1,5 +1,15 @@
 # AIWorld changelog
 
+## Unreleased - Flat UI and administration foundation
+- Replaced five-strip simulated rounding with single native flat rectangles, muted primary blue and existing gold selected indicator; full hit area. Preserves Visual/Simple mode, skin catalog and layout.
+- Added account-level staff rank, duty, native /admin menu, online accounts, staff list, persistent account bans, warnings/kicks/unbans, audit history and rate-limited player reports. Staff actions enforce rank and duty; bans checked after correct-password authentication.
+- Required additive migration `database/migrations/001_administration.sql`; full empty schema updated to six tables. No existing player deletion or automatic staff promotion. ROADMAP.md tracked and permitted by Git export guard; guard also rejects common dumps of ban/audit records.
+- Teleport/spectate/freeze and advanced admin UI/ticket workflow deferred until player-state safety is designed. No mods, new plugins, or economy changes. Local compile, MariaDB and gameplay tests pending.
+
+## Unreleased - Modern PH Urban UI foundation (revision 4)
+- Based on owner-committed a53e1b9. Split native UI styling and drawing/lifecycle into theme.inc and components.inc; selector.inc keeps menu-specific behavior. Added lightweight five-strip rounded-look buttons and rows, reduced overall body width, adjusted type proportions and model zoom, and standardized the five-step character creation labels.
+- Shared passive native-dialog backdrop, simple mode and concise menu guidance retained; no custom texture, client mod, fake flag or dependency. No new gameplay, SQL, security-rule, account or persistence changes. Existing 99 skin whitelist retained. Local compile and device/interaction tests required before committing.
+
 ## Unreleased - UI revision 3.1 (menu guidance)
 - Removed the permanent OK/client-help hint; kept a clear chat hint on native input screens. Added simple-mode explanations to the character hub and skin picker, a /simpleui guide on spawn and clearer toggle feedback. Simple list titles identify the mode. No logic, security, database, dependency or layout redesign.
 

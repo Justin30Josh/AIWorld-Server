@@ -18,6 +18,11 @@ new AccountName[MAX_PLAYERS][MAX_PLAYER_NAME + 1];
 new AccountPasswordHash[MAX_PLAYERS][BCRYPT_HASH_LENGTH];
 new AccountSession[MAX_PLAYERS];
 new LoginAttempts[MAX_PLAYERS];
+new AdminLevel[MAX_PLAYERS];
+new bool:AdminDuty[MAX_PLAYERS];
+new bool:AdminMenuOpen[MAX_PLAYERS];
+new LastAdminCommand[MAX_PLAYERS];
+new LastReportRequest[MAX_PLAYERS];
 
 ResetAccount(playerid)
 {
@@ -28,11 +33,18 @@ ResetAccount(playerid)
     AccountPasswordHash[playerid][0] = EOS;
     AccountState[playerid] = ACCOUNT_NONE;
     LoginAttempts[playerid] = 0;
+    AdminLevel[playerid] = 0;
+    AdminDuty[playerid] = false;
+    AdminMenuOpen[playerid] = false;
+    LastAdminCommand[playerid] = 0;
+    LastReportRequest[playerid] = 0;
 }
 
 ShowAuthNotice(playerid, const title[], const message[])
 {
     AccountState[playerid] = ACCOUNT_NONE;
+    AdminLevel[playerid] = 0;
+    AdminDuty[playerid] = false;
     AccountPasswordHash[playerid][0] = EOS;
     ShowMenuBackdrop(playerid, "Account notice", "Please read the message below");
     ShortenAuthDeadline(playerid);
@@ -124,6 +136,9 @@ CompleteAuthentication(playerid)
             return 1;
         }
     }
+
+    // Enforce account bans and load staff rank only after password verification.
+    if (!LoadAdminAccess(playerid)) return 1;
 
     new query[128];
 

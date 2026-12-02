@@ -58,6 +58,8 @@ ApplyCharacterSpawn(playerid)
     SendClientMessage(playerid, -1, message);
     SendClientMessage(playerid, -1, "Use /characters to switch characters.");
     SendClientMessage(playerid, -1, "Use /simpleui to switch between visual and simple menus.");
+    if (AdminLevel[playerid] > 0) SendClientMessage(playerid, 0xE8BF6AFF, "Staff tools: /admin. Use /aduty to begin or end duty.");
+    SendClientMessage(playerid, -1, "Need staff assistance? Use /report followed by your message.");
 }
 
 PrepareCharacterRespawn(playerid)

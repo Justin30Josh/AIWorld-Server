@@ -59,7 +59,7 @@ ShowCharacterSwitchMenu(playerid)
     if (!CanSwitchCharacter(playerid) || SwitchConfirmation[playerid]) return 0;
     SwitchConfirmation[playerid] = true;
     ShowPlayerDialog(playerid, DIALOG_SWITCH_CHARACTER, DIALOG_STYLE_MSGBOX,
-        "AIWorld | Characters", "{F0CB73}Return to character selection?{FFFFFF}\n\nYour progress will be saved.\nYou will stay signed in to this account.",
+        "AIWorld | Characters", "{E8BF6A}Return to character selection?{FFFFFF}\n\nYour progress will be saved.\nYou will stay signed in to this account.",
         "Continue", "Cancel");
     return 1;
 }
@@ -78,6 +78,9 @@ SwitchCharacter(playerid)
         return 0;
     }
 
+    // Duty belongs to the current play session, not to character data.
+    AdminDuty[playerid] = false;
+    AdminMenuOpen[playerid] = false;
     LastPlayedCharacter[playerid] = CharacterID[playerid];
     LastCharacterSwitch[playerid] = gettime();
     CloseSelector(playerid);

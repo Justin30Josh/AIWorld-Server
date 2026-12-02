@@ -1,18 +1,13 @@
 AIWORLD ROLEPLAY - LOCAL DEVELOPMENT
 ===================================
-Current stable gameplay tag: v0.1.0. The Modern PH Urban UI patch is pending local approval.
+Current stable gameplay tag: v0.1.0. Flat UI revision 5 and administration are pending local approval.
 
-ONE-TIME INSTALLATION OF THIS PACKAGE
-1. Stop omp-server.exe. Export the live aiworld database privately in phpMyAdmin.
-2. Rename the existing C:\AIWorld\server\Server folder to Server_before_tools (choose an unused name).
-3. Extract this ZIP to C:\AIWorld\server so the new Server folder contains omp-server.exe and .git.
-   Do not merge old files or copy the old .git into the new folder. Keep the old folder as a backup.
-4. No SQL import/migration is necessary if the four-table live database already exists.
-5. Start XAMPP MySQL. Open gamemodes\aiworld.pwn in Qawno, save and press F5.
-   The compiled .amx and generated .xml are intentionally omitted from this package.
-6. Start omp-server.exe and test login, character creation, selection, /characters and persistence.
-7. Double-click AIWorld_Tools.bat. Choose 3 (status), then 2 (export). Git is already initialized.
-   Existing history and v0.1.0 tag are retained. No GitHub, remote, or account is needed.
+INSTALLATION NOTES
+- This update is a source-only patch for your existing Server folder, not a full server.
+- Keep existing .git, private settings, config, plugins, compiler and executable.
+- Follow the FLAT UI + ADMINISTRATION instructions below.
+- A fresh full runtime installation requires open.mp, MySQL, samp-bcrypt and Qawno
+  matching PROJECT_CONTEXT.md, private settings.inc, and the empty six-table schema.
 
 DAILY WORKFLOW (NO GIT COMMANDS NEEDED)
 - For a new feature, share AIWorld_Source.zip from the parent folder when the assistant needs source.
@@ -35,7 +30,7 @@ DATABASE FILES
 - Future numbered SQL migrations go in database/migrations/; keep the full empty schema current.
 - Live phpMyAdmin data exports belong outside Server and outside any source ZIP.
 - Never overwrite aiworld.sql with a live export. Git does not back up player data or ignored settings.
-- Do not run either SQL file merely because you install this tooling update.
+- Do not import the full schema over a live database. For this update run only 001_administration.sql.
 
 PRIVATE LOCAL FILES
 - gamemodes/aiworld/core/settings.inc and config.json are retained for your existing local setup.
@@ -43,48 +38,30 @@ PRIVATE LOCAL FILES
 - Source export excludes settings.inc, config.json, .git, plugins, DLLs, executable files, logs and AMX.
 - Full server archive is private; do not distribute it as a source-sharing archive.
 
-PH ROLEPLAY COMPACT HUB - UI REVISION 3 (base 5f75894)
-This patch updates the installed PH Character Hub revision 2. It contains only
-three full replacement Pawn files and three updated documentation files.
-Revision 2 must already be installed (as in the owner's latest screenshots).
-1. Stop omp-server.exe. Preserve any unrelated local changes; keep the existing Git repo.
-2. Extract the patch into C:\AIWorld\server\Server, preserving paths. Replace files.
-   Do NOT delete Server, .git, settings.inc, config.json or the live database.
-3. No SQL imports, extra plugins, client mods or texture packs required.
-4. Compile gamemodes\aiworld.pwn in Qawno (F5); start the server.
-5. Sign in. Click character rows: they must only change the selected preview.
-   Click Enter world to spawn, or Resume when returning to the last played character.
-   Select an empty row, then Create character. Confirm identity and skin; Back from
-   review returns to the skin page. Creating focuses the new character in the hub.
-6. Verify first/last skin pages for both genders, three slots, saved cash/skin/position,
-   /characters, same account identity, cooldown and save checks. Check long names,
-   click targets and preview at 800x600, 1366x768 and 1920x1080 if available.
-   Test ultrawide separately. Avoid unnecessary test registrations.
-   Click Simple mode for native lists without previews; select a slot and confirm.
-   Use Visual to return. The simple skin picker uses Style IDs, page navigation
-   and a Visual previews entry. /simpleui toggles the preference while playing,
-   or enables it from a visual selector if chat is accessible. Session-only setting.
-   Test both modes, including confirmation, Back, invalid selection, full slots,
-   last page of each skin list, and saved progress after switching.
-   Mobile compatibility requires testing on the actual compatible client; not
-   guaranteed by native dialogs alone.
-7. F1 SA-MP Keys is a native client overlay; close with OK. F7 toggles chat.
-   No literal flag texture or actual world-camera scene is included. The right-hand
-   character preview uses the stock client model-preview TextDraw.
-8. Only after testing: AIWorld_Tools.bat > 1, confirm and enter description
-   "Improve PH hub safe area and add simple UI mode". It commits and exports your source ZIP.
-   If a test fails, do not commit; send compiler output/screenshots and affected files.
-   Keep v0.1.0 stable tag unchanged until a new version is verified.
+FLAT UI + ADMINISTRATION FOUNDATION (source patch)
+1. Stop omp-server.exe and back up the live aiworld database privately.
+2. Extract this patch into C:\AIWorld\server\Server. Replace files; do not replace .git.
+3. In phpMyAdmin select aiworld, open SQL, paste and execute database/migrations/001_administration.sql.
+   Do not import aiworld.sql or delete your existing tables. No additional plugins or mods.
+4. Open gamemodes\aiworld.pwn in Qawno and press F5. Start server after successful compile.
+5. Assign owner with phpMyAdmin SQL (replace example with your actual launcher username):
+   UPDATE accounts SET admin_level = 5 WHERE username = 'YOUR_LAUNCHER_NICKNAME';
+   Check that exactly your own account is affected. The account must already exist. Reconnect.
+6. Use /admin, then begin duty; /players shows stable account IDs (#), not player IDs.
+   /admins lists active staff. /report <message> works for normal players.
+   /warn <account ID> <reason> and /kick <account ID> <reason> require Moderator+ on duty.
+   /ban <account ID> <reason>, /unban <account ID> <reason>, /adminlogs require Administrator+ on duty.
+   /reports and /players require Helper+ on duty. Do not test bans on your only owner account.
+   Reasons 3-100 plain ASCII characters. Commands rate-limited. Reports: one/account/min, 20/server/min.
+7. Test UI, both menu modes, character switching, authentication limits, admin permissions and audit logs.
+   For full sanctions testing use a separate non-admin test account and, if possible, another client.
+   You can ban/unban that account while offline. Reconnect as the test account to confirm enforcement.
+   Do not disable the existing registration/login limits to test. Localhost shares one IP limit.
+   Duty clears on death or successful character switch. No teleport/godmode/spectate/freeze commands yet.
+8. After tests pass, use AIWorld_Tools.bat > 1, YES, and enter:
+   Finalize flat UI and add administration foundation
+   This saves the source, ROADMAP and migration, then exports the updated source ZIP.
 
-UI REVISION 3.1 - MENU GUIDANCE
-Apply after compact UI revision 3: stop server, extract into Server, compile and test.
-While playing, type /simpleui to toggle between native lists and visual previews.
-Then /characters opens the chosen menu (normal switching restrictions apply).
-Type /simpleui again to return to visual menus. In the simple character list,
-click Visual to return to previews. In the simple skin list, choose Visual previews.
-The setting lasts for the current connection. The permanent OK hint was removed;
-if the client itself opens SA-MP Keys, close that separate help window with OK.
-No database changes. After testing, use AIWorld_Tools.bat option 1 to save.
-
-Recovery: Git tracks code, not database data. Preserve private local settings and live
-DB backups outside the source repository. Do not blindly reset or overwrite unrelated work.
+Recovery: Git tracks code, not live database data. Keep private DB and local settings backups.
+The added tables are additive and can be left intact if code is rolled back to the old revision.
+Do not reset existing history or delete unrelated work. See ROADMAP.md for feature sequence.
