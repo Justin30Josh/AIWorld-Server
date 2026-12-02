@@ -34,7 +34,7 @@ ShowAuthNotice(playerid, const title[], const message[])
 {
     AccountState[playerid] = ACCOUNT_NONE;
     AccountPasswordHash[playerid][0] = EOS;
-    CloseSelector(playerid);
+    ShowMenuBackdrop(playerid, "Account notice", "Please read the message below");
     ShortenAuthDeadline(playerid);
     ShowPlayerDialog(playerid, DIALOG_ACCOUNT_NOTICE, DIALOG_STYLE_MSGBOX,
         title, message, "Exit", "");

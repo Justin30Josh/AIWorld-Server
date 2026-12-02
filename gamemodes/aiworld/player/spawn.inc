@@ -56,7 +56,8 @@ ApplyCharacterSpawn(playerid)
     new message[96];
     format(message, sizeof(message), "Welcome to AIWorld, %s!", CharacterName[playerid]);
     SendClientMessage(playerid, -1, message);
-    SendClientMessage(playerid, -1, "Use /characters to switch between your characters.");
+    SendClientMessage(playerid, -1, "Use /characters to switch characters.");
+    SendClientMessage(playerid, -1, "Use /simpleui to switch between visual and simple menus.");
 }
 
 PrepareCharacterRespawn(playerid)

@@ -56,16 +56,15 @@ bool:CanSubmitAuth(playerid)
     new now = gettime();
     if (now - LastAuthSubmission[playerid] < 1)
     {
-        if (AccountState[playerid] == ACCOUNT_REGISTER) ShowRegistration(playerid);
-        else ShowLogin(playerid);
+        if (AccountState[playerid] == ACCOUNT_REGISTER) ShowRegistrationMessage(playerid, "Please wait a moment before trying again.");
+        else ShowLoginMessage(playerid, "Please wait a moment before trying again.");
         return false;
     }
     LastAuthSubmission[playerid] = now;
     if (PendingAuthJobs >= AUTH_MAX_PENDING)
     {
-        SendClientMessage(playerid, -1, "Authentication is busy. Please try again in a moment.");
-        if (AccountState[playerid] == ACCOUNT_REGISTER) ShowRegistration(playerid);
-        else ShowLogin(playerid);
+        if (AccountState[playerid] == ACCOUNT_REGISTER) ShowRegistrationMessage(playerid, "Authentication is busy. Try again shortly.");
+        else ShowLoginMessage(playerid, "Authentication is busy. Try again shortly.");
         return false;
     }
     return true;

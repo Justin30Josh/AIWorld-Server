@@ -1,5 +1,19 @@
 # AIWorld changelog
 
+## Unreleased - UI revision 3.1 (menu guidance)
+- Removed the permanent OK/client-help hint; kept a clear chat hint on native input screens. Added simple-mode explanations to the character hub and skin picker, a /simpleui guide on spawn and clearer toggle feedback. Simple list titles identify the mode. No logic, security, database, dependency or layout redesign.
+
+## Unreleased - PH Roleplay compact hub (UI revision 3)
+- Reduced hub and skin menu footprint, reserved generous bottom margin, changed model previews from wide stretched rectangles to portrait-proportioned rectangles and reduced vertical font scaling. Login and creation backdrop footers moved into the safe area.
+- Added optional session-only Simple mode using native character and skin lists with confirmation, with return to visual mode and `/simpleui` command. No model previews or branded backdrop in simple mode. Both modes reuse existing server-side account/ownership/slot/skin checks.
+- No schema, authentication, save, spawn, cooldown, skin whitelist or dependency changes. Actual physical proportions and client compatibility still require testing; no automatic resolution detection or mobile support guarantee.
+
+## Unreleased - PH Roleplay character hub (UI revision 2)
+- Replaces three repeated character cards with three compact selectable rows, one large native model preview and one explicit Enter world/Resume/Create action. Highlighting a slot never spawns a player or writes data. The last played character is preselected when switching; a newly created character is preselected on return.
+- Character list is loaded once per hub entry and cached for slot browsing; ownership and slot limit remain checked by existing server-side database logic. No schema, authentication limits, save, spawn or character-switch cooldown changes.
+- Removed the approximate flag mark; retained the navy/blue/gold palette and separate AIWORLD / PH ROLEPLAY wordmark. Native input dialogs have a passive, compact branded backdrop; skin picker retains 99 skins and four previews per page. Review step before creation remains.
+- No new client mods, textures, external assets or plugins. Large model preview is a native TextDraw, not a cinematic world camera or custom browser UI. F1 help/chat are client-owned. Local Windows compilation and real layout/hitbox/regression tests pending.
+
 ## Unreleased - 2026-12-02 (tooling and schema hygiene)
 - Preserved the original v0.1.0 Git commit/tag and existing gameplay code; no gameplay/UI redesign or security-rule change.
 - Restored the clean four-table schema and historical rate-limit migration after detecting a live data dump replacing the schema. Live MariaDB untouched.

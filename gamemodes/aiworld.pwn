@@ -74,8 +74,11 @@ public OnPlayerConnect(playerid)
     ResetCharacter(playerid);
 
     SelectorCount[playerid] = 0;
+    SelectorInteractive[playerid] = false;
     SelectorCursorPending[playerid] = false;
     SelectorGeneration[playerid] = 0;
+    SimpleSelector[playerid] = false;
+    SimpleHubConfirm[playerid] = false;
     LastAuthSubmission[playerid] = 0;
     AuthStartedAt[playerid] = gettime();
     LastCharacterSwitch[playerid] = 0;
@@ -92,6 +95,8 @@ public OnPlayerDisconnect(playerid, reason)
 {
     SaveCharacter(playerid);
     SelectorCount[playerid] = 0;
+    SelectorInteractive[playerid] = false;
+    SelectorCursorPending[playerid] = false;
     ResetCharacter(playerid);
     ResetAccount(playerid);
     return 1;
@@ -171,12 +176,34 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         }
     }
 
+    if (HandleSimpleSelectorDialog(playerid, dialogid, response, listitem)) return 1;
     if (HandleCharacterSwitchDialog(playerid, dialogid, response)) return 1;
     return HandleCharacterDialog(playerid, dialogid, response, listitem, inputtext);
 }
 
 public OnPlayerCommandText(playerid, cmdtext[])
 {
+    if (!strcmp(cmdtext, "/simpleui", true))
+    {
+        if (AccountState[playerid] != ACCOUNT_AUTHENTICATED) return 1;
+        if (CharacterReady[playerid] && CharacterSpawned[playerid])
+        {
+            SimpleSelector[playerid] = !SimpleSelector[playerid];
+            SendClientMessage(playerid, -1, SimpleSelector[playerid] ? "Simple mode ON: menus use lists without previews." : "Visual mode ON: menus use character previews.");
+            SendClientMessage(playerid, -1, "Use /characters to open the menu, or /simpleui to change mode again.");
+        }
+        else if (!SimpleSelector[playerid] && CharacterCreationStep[playerid] == DIALOG_CHARACTER_SELECT)
+        {
+            SimpleSelector[playerid] = true;
+            RenderCharacterSelection(playerid);
+        }
+        else if (!SimpleSelector[playerid] && CharacterCreationStep[playerid] == CHARACTER_SKIN_STEP)
+        {
+            SimpleSelector[playerid] = true;
+            ShowStarterSkins(playerid);
+        }
+        return 1;
+    }
     if (!strcmp(cmdtext, "/characters", true) || !strcmp(cmdtext, "/switchchar", true))
     {
         if (AccountState[playerid] == ACCOUNT_AUTHENTICATED && CharacterReady[playerid]) ShowCharacterSwitchMenu(playerid);
@@ -192,7 +219,7 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
 
 public OnPlayerClickTextDraw(playerid, Text:clickedid)
 {
-    if (clickedid == INVALID_TEXT_DRAW && SelectorCount[playerid] > 0)
+    if (clickedid == INVALID_TEXT_DRAW && SelectorInteractive[playerid] && SelectorCount[playerid] > 0)
     {
         if (!SelectorCursorPending[playerid])
         {

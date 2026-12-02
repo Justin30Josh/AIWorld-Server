@@ -1,73 +1,159 @@
+// The selected slot is UI state only. LoadCharacter still checks ownership.
 new CharacterSelectionCount[MAX_PLAYERS];
 new CharacterSelectionIDs[MAX_PLAYERS][MAX_ACCOUNT_CHARACTERS];
+new CharacterSelectionNames[MAX_PLAYERS][MAX_ACCOUNT_CHARACTERS][CHARACTER_NAME_LENGTH];
+new CharacterSelectionGender[MAX_PLAYERS][MAX_ACCOUNT_CHARACTERS][7];
+new CharacterSelectionAge[MAX_PLAYERS][MAX_ACCOUNT_CHARACTERS];
+new CharacterSelectionCash[MAX_PLAYERS][MAX_ACCOUNT_CHARACTERS];
+new CharacterSelectionSkin[MAX_PLAYERS][MAX_ACCOUNT_CHARACTERS];
+new SelectedCharacterSlot[MAX_PLAYERS];
 
-ShowCharacterSelection(playerid)
+ShowSimpleCharacterList(playerid)
 {
-    if (AccountState[playerid] != ACCOUNT_AUTHENTICATED || CharacterReady[playerid])
+    new body[400], line[96], title[80];
+    SimpleHubConfirm[playerid] = false;
+    for (new i = 0; i < MAX_ACCOUNT_CHARACTERS; i++)
     {
-        return 0;
+        if (i < CharacterSelectionCount[playerid])
+            format(line, sizeof(line), "%02d. %s - $%d", i + 1, CharacterSelectionNames[playerid][i], CharacterSelectionCash[playerid][i]);
+        else format(line, sizeof(line), "%02d. Create character", i + 1);
+        if (i != 0) strcat(body, "\n", sizeof(body));
+        strcat(body, line, sizeof(body));
     }
+    format(title, sizeof(title), "AIWorld | Simple mode - %d / %d slots", CharacterSelectionCount[playerid], MAX_ACCOUNT_CHARACTERS);
+    ShowPlayerDialog(playerid, DIALOG_SIMPLE_HUB, DIALOG_STYLE_LIST, title, body, "Select", "Visual");
+    return 1;
+}
+
+RenderCharacterSelection(playerid)
+{
+    if (AccountState[playerid] != ACCOUNT_AUTHENTICATED || CharacterReady[playerid] ||
+        CharacterCreationStep[playerid] != DIALOG_CHARACTER_SELECT) return 0;
+
+    CloseSelector(playerid);
+    SimpleHubConfirm[playerid] = false;
+    if (SimpleSelector[playerid]) return ShowSimpleCharacterList(playerid);
+    new subtitle[96], label[96];
+    new selected = SelectedCharacterSlot[playerid];
+    format(subtitle, sizeof(subtitle), "%s  -  %d / %d slots used", AccountName[playerid], CharacterSelectionCount[playerid], MAX_ACCOUNT_CHARACTERS);
+    SelectorFrame(playerid, "Choose your character", subtitle);
+
+    // Keep content within x=76..564, y=110..406. Background alone is full screen.
+    SelectorRect(playerid, 76.0, 174.0, 208.0, 206.0, UI_CARD);
+    SelectorText(playerid, 87.0, 181.0, "YOUR CHARACTERS", 0.19, UI_MUTED);
+    for (new i = 0; i < MAX_ACCOUNT_CHARACTERS; i++)
+    {
+        new Float:y = 199.0 + float(i) * 47.0;
+        SelectorRect(playerid, 84.0, y, 192.0, 41.0, i == selected ? UI_SECONDARY : UI_PREVIEW, i + 1);
+        if (i == selected) SelectorRect(playerid, 84.0, y, 2.0, 41.0, UI_ACCENT);
+        format(label, sizeof(label), "%02d", i + 1);
+        SelectorText(playerid, 93.0, y + 6.0, label, 0.19, i == selected ? UI_ACCENT : UI_MUTED);
+        if (i < CharacterSelectionCount[playerid])
+        {
+            SelectorText(playerid, 116.0, y + 6.0, CharacterSelectionNames[playerid][i],
+                strlen(CharacterSelectionNames[playerid][i]) > 18 ? 0.15 : 0.19, UI_WHITE);
+            format(label, sizeof(label), "%s - Age %d", CharacterSelectionGender[playerid][i], CharacterSelectionAge[playerid][i]);
+            SelectorText(playerid, 116.0, y + 23.0, label, 0.17, UI_MUTED);
+        }
+        else
+        {
+            SelectorText(playerid, 116.0, y + 6.0, "Available slot", 0.19, UI_WHITE);
+            SelectorText(playerid, 116.0, y + 23.0, "New character", 0.17, UI_MUTED);
+        }
+    }
+    SelectorButton(playerid, 84.0, 346.0, 192.0, "Simple mode", HUD_ACTION_SIMPLE, UI_SECONDARY);
+
+    SelectorRect(playerid, 296.0, 174.0, 268.0, 206.0, UI_CARD);
+    if (selected < CharacterSelectionCount[playerid])
+    {
+        // Narrow portrait preview, not the entire wide panel.
+        SelectorModel(playerid, 382.0, 180.0, 96.0, 128.0, CharacterSelectionSkin[playerid][selected]);
+        SelectorText(playerid, 430.0, 313.0, CharacterSelectionNames[playerid][selected], 0.23, UI_WHITE, true);
+        format(label, sizeof(label), "%s - Age %d - $%d", CharacterSelectionGender[playerid][selected],
+            CharacterSelectionAge[playerid][selected], CharacterSelectionCash[playerid][selected]);
+        SelectorText(playerid, 430.0, 330.0, label, 0.18, UI_ACCENT, true);
+        if (CharacterSelectionIDs[playerid][selected] == LastPlayedCharacter[playerid])
+            SelectorButton(playerid, 306.0, 346.0, 248.0, "Resume character", HUD_ACTION_ENTER);
+        else SelectorButton(playerid, 306.0, 346.0, 248.0, "Enter world", HUD_ACTION_ENTER);
+    }
+    else
+    {
+        SelectorRect(playerid, 382.0, 180.0, 96.0, 128.0, UI_PREVIEW);
+        SelectorText(playerid, 430.0, 218.0, "+", 0.65, UI_ACCENT, true);
+        SelectorText(playerid, 430.0, 313.0, "A new story awaits", 0.23, UI_WHITE, true);
+        SelectorText(playerid, 430.0, 330.0, "Identity / Appearance", 0.18, UI_MUTED, true);
+        SelectorButton(playerid, 306.0, 346.0, 248.0, "Create character", HUD_ACTION_ENTER);
+    }
+    SelectorText(playerid, 320.0, 389.0, "Simple mode: list view without previews", 0.16, UI_MUTED, true);
+    SelectorText(playerid, 320.0, 402.0, "/characters: switch character  /  /simpleui: change menu mode", 0.15, UI_MUTED, true);
+    DisplaySelector(playerid);
+    return 1;
+}
+
+// Fetch once when entering the hub. Selecting slots never queries MariaDB.
+ShowCharacterSelectionFor(playerid, preferredCharacter)
+{
+    if (AccountState[playerid] != ACCOUNT_AUTHENTICATED || CharacterReady[playerid] || AccountID[playerid] <= 0)
+        return 0;
 
     new query[256];
-    mysql_format(
-        Database, query, sizeof(query),
+    mysql_format(Database, query, sizeof(query),
         "SELECT id, character_name, gender, age, cash, skin FROM characters WHERE account_id = %d ORDER BY id LIMIT %d",
-        AccountID[playerid], MAX_ACCOUNT_CHARACTERS
-    );
-
+        AccountID[playerid], MAX_ACCOUNT_CHARACTERS);
     new Cache:result = mysql_query(Database, query);
-
     if (result == MYSQL_INVALID_CACHE)
     {
         ShowAccountError(playerid);
         return 0;
     }
-
     CharacterSelectionCount[playerid] = cache_num_rows();
-
-    CloseSelector(playerid);
-    CharacterCreationStep[playerid] = DIALOG_CHARACTER_SELECT;
-    new subtitle[96];
-    format(subtitle, sizeof(subtitle), "%s  |  %d / %d slots used", AccountName[playerid], CharacterSelectionCount[playerid], MAX_ACCOUNT_CHARACTERS);
-    SelectorFrame(playerid, "Your characters", subtitle);
-    new name[CHARACTER_NAME_LENGTH], gender[7], age, cash, skin, label[64];
+    SelectedCharacterSlot[playerid] = 0;
     for (new i = 0; i < MAX_ACCOUNT_CHARACTERS; i++)
     {
-        new Float:x = 62.0 + float(i) * 175.0;
-        SelectorRect(playerid, x, 130.0, 166.0, 218.0, UI_CARD);
-        format(label, sizeof(label), "SLOT %02d", i + 1);
-        SelectorText(playerid, x + 10.0, 136.0, label, 0.20, UI_MUTED);
-        if (i < CharacterSelectionCount[playerid])
-        {
-            cache_get_value_name_int(i, "id", CharacterSelectionIDs[playerid][i]);
-            cache_get_value_name(i, "character_name", name, sizeof(name));
-            cache_get_value_name(i, "gender", gender, sizeof(gender));
-            cache_get_value_name_int(i, "age", age);
-            cache_get_value_name_int(i, "cash", cash);
-            cache_get_value_name_int(i, "skin", skin);
-            SelectorModel(playerid, x + 6.0, 150.0, 154.0, 117.0, skin);
-            SelectorText(playerid, x + 83.0, 274.0, name, 0.25, UI_WHITE, true);
-            format(label, sizeof(label), "%s | Age %d", gender, age);
-            SelectorText(playerid, x + 83.0, 288.0, label, 0.23, UI_MUTED, true);
-            format(label, sizeof(label), "$%d", cash);
-            SelectorText(playerid, x + 83.0, 301.0, label, 0.23, UI_ACCENT, true);
-            if (CharacterSelectionIDs[playerid][i] == LastPlayedCharacter[playerid])
-                SelectorButton(playerid, x + 8.0, 316.0, 150.0, "Resume", i + 1);
-            else SelectorButton(playerid, x + 8.0, 316.0, 150.0, "Play", i + 1);
-        }
-        else
-        {
-            SelectorText(playerid, x + 83.0, 197.0, "+", 0.85, UI_MUTED, true);
-            SelectorText(playerid, x + 83.0, 242.0, "Empty slot", 0.28, UI_MUTED, true);
-            SelectorButton(playerid, x + 8.0, 316.0, 150.0, "Create character", i + 1);
-        }
+        CharacterSelectionIDs[playerid][i] = 0;
+        CharacterSelectionNames[playerid][i][0] = EOS;
+        CharacterSelectionGender[playerid][i][0] = EOS;
+        CharacterSelectionAge[playerid][i] = 0;
+        CharacterSelectionCash[playerid][i] = 0;
+        CharacterSelectionSkin[playerid][i] = 0;
+        if (i >= CharacterSelectionCount[playerid]) continue;
+        cache_get_value_name_int(i, "id", CharacterSelectionIDs[playerid][i]);
+        cache_get_value_name(i, "character_name", CharacterSelectionNames[playerid][i], CHARACTER_NAME_LENGTH);
+        cache_get_value_name(i, "gender", CharacterSelectionGender[playerid][i], 7);
+        cache_get_value_name_int(i, "age", CharacterSelectionAge[playerid][i]);
+        cache_get_value_name_int(i, "cash", CharacterSelectionCash[playerid][i]);
+        cache_get_value_name_int(i, "skin", CharacterSelectionSkin[playerid][i]);
+        for (new j = 0; CharacterSelectionNames[playerid][i][j] != EOS; j++)
+            if (CharacterSelectionNames[playerid][i][j] == '_') CharacterSelectionNames[playerid][i][j] = ' ';
+        if (CharacterSelectionIDs[playerid][i] == preferredCharacter) SelectedCharacterSlot[playerid] = i;
     }
     cache_delete(result);
-    SelectorRect(playerid, 62.0, 359.0, 516.0, 1.0, UI_SECONDARY);
-    SelectorText(playerid, 62.0, 370.0, "Your account stays signed in.", 0.24, UI_MUTED);
-    SelectorText(playerid, 62.0, 383.0, "Use /characters while playing to return here.", 0.22, UI_MUTED);
-    DisplaySelector(playerid);
-    return 1;
+    CharacterCreationStep[playerid] = DIALOG_CHARACTER_SELECT;
+    return RenderCharacterSelection(playerid);
+}
+
+ShowCharacterSelection(playerid)
+{
+    return ShowCharacterSelectionFor(playerid, LastPlayedCharacter[playerid]);
+}
+
+FocusCharacterSlot(playerid, slot)
+{
+    if (AccountState[playerid] != ACCOUNT_AUTHENTICATED || CharacterReady[playerid] ||
+        CharacterCreationStep[playerid] != DIALOG_CHARACTER_SELECT || slot < 0 || slot >= MAX_ACCOUNT_CHARACTERS) return 0;
+    if (slot == SelectedCharacterSlot[playerid]) return 1;
+    SelectedCharacterSlot[playerid] = slot;
+    return RenderCharacterSelection(playerid);
+}
+
+ActivateCharacterSelection(playerid)
+{
+    if (AccountState[playerid] != ACCOUNT_AUTHENTICATED || CharacterReady[playerid] ||
+        CharacterCreationStep[playerid] != DIALOG_CHARACTER_SELECT) return 0;
+    new slot = SelectedCharacterSlot[playerid];
+    if (slot < 0 || slot >= MAX_ACCOUNT_CHARACTERS) return 0;
+    CloseSelector(playerid);
+    return HandleCharacterSelection(playerid, slot);
 }
 
 bool:CanCreateCharacter(playerid)
@@ -121,5 +207,64 @@ HandleCharacterSelection(playerid, listitem)
     }
 
     ShowCharacterSelection(playerid);
+    return 1;
+}
+
+// Native dialogs use the same cached slots and server-side ownership checks.
+HandleSimpleSelectorDialog(playerid, dialogid, response, listitem)
+{
+    if (dialogid != DIALOG_SIMPLE_HUB && dialogid != DIALOG_SIMPLE_ENTER && dialogid != DIALOG_SIMPLE_SKINS) return 0;
+    if (!SimpleSelector[playerid] || AccountState[playerid] != ACCOUNT_AUTHENTICATED || CharacterReady[playerid]) return 1;
+    if (dialogid == DIALOG_SIMPLE_SKINS)
+    {
+        if (CharacterCreationStep[playerid] != CHARACTER_SKIN_STEP) return 1;
+        if (!response)
+        {
+            ShowCharacterAge(playerid);
+            return 1;
+        }
+        new visible = StarterSkinCount(playerid) - StarterSkinPage[playerid] * SKINS_PER_PAGE;
+        if (visible > SKINS_PER_PAGE) visible = SKINS_PER_PAGE;
+        if (listitem >= 0 && listitem < visible)
+        {
+            new skin = GetStarterSkin(playerid, StarterSkinPage[playerid] * SKINS_PER_PAGE + listitem);
+            if (skin >= 0) ShowCharacterReview(playerid, skin);
+            else ShowStarterSkins(playerid);
+            return 1;
+        }
+        if (listitem == visible) StarterSkinPage[playerid]--;
+        else if (listitem == visible + 1) StarterSkinPage[playerid]++;
+        else if (listitem == visible + 2) SimpleSelector[playerid] = false;
+        ShowStarterSkins(playerid);
+        return 1;
+    }
+    if (CharacterCreationStep[playerid] != DIALOG_CHARACTER_SELECT) return 1;
+    if (dialogid == DIALOG_SIMPLE_ENTER)
+    {
+        if (!SimpleHubConfirm[playerid]) return 1;
+        SimpleHubConfirm[playerid] = false;
+        if (response) ActivateCharacterSelection(playerid);
+        else RenderCharacterSelection(playerid);
+        return 1;
+    }
+    if (SimpleHubConfirm[playerid]) return 1;
+    if (!response)
+    {
+        SimpleSelector[playerid] = false;
+        RenderCharacterSelection(playerid);
+        return 1;
+    }
+    if (listitem < 0 || listitem >= MAX_ACCOUNT_CHARACTERS)
+    {
+        RenderCharacterSelection(playerid);
+        return 1;
+    }
+    SelectedCharacterSlot[playerid] = listitem;
+    SimpleHubConfirm[playerid] = true;
+    new message[256];
+    if (listitem < CharacterSelectionCount[playerid])
+        format(message, sizeof(message), "%s\n%s - Age %d\nCash: $%d\n\nEnter the world?", CharacterSelectionNames[playerid][listitem], CharacterSelectionGender[playerid][listitem], CharacterSelectionAge[playerid][listitem], CharacterSelectionCash[playerid][listitem]);
+    else format(message, sizeof(message), "Create a character in this available slot?");
+    ShowPlayerDialog(playerid, DIALOG_SIMPLE_ENTER, DIALOG_STYLE_MSGBOX, "AIWorld | Confirm selection", message, "Continue", "Back");
     return 1;
 }

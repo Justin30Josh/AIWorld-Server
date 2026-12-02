@@ -33,57 +33,72 @@ bool:IsValidCharacterName(const name[])
     return underscores == 1;
 }
 
-ShowCharacterName(playerid)
+ShowCharacterNameMessage(playerid, const feedback[])
 {
     CharacterCreationStep[playerid] = DIALOG_CHARACTER_NAME;
+    ShowMenuBackdrop(playerid, "Create a character", "Step 1 of 4 - Name");
+    new message[320];
+    format(message, sizeof(message), "{F0CB73}Your roleplay identity{FFFFFF}\n\nEnter your first and last name (3 to 24 characters).\nExample: Juan_DelaCruz\nUse one underscore between the names.");
+    if (feedback[0] != EOS)
+    {
+        strcat(message, "\n\n{F5A5A5}", sizeof(message));
+        strcat(message, feedback, sizeof(message));
+    }
+    ShowPlayerDialog(playerid, DIALOG_CHARACTER_NAME, DIALOG_STYLE_INPUT,
+        "AIWorld | Character name", message, "Next", "Back");
+}
 
-    ShowPlayerDialog(
-        playerid,
-        DIALOG_CHARACTER_NAME,
-        DIALOG_STYLE_INPUT,
-        "AIWorld - Character Creation",
-        "Enter your character's first and last name.\n\nFormat: First_Last\nExample: Juan_DelaCruz\nLetters only, separated by one underscore.",
-        "Next",
-        "Back"
-    );
+ShowCharacterName(playerid)
+{
+    ShowCharacterNameMessage(playerid, "");
 }
 
 ShowCharacterGender(playerid)
 {
     CharacterCreationStep[playerid] = DIALOG_CHARACTER_GENDER;
+    ShowMenuBackdrop(playerid, "Create a character", "Step 2 of 4 - Gender");
+    ShowPlayerDialog(playerid, DIALOG_CHARACTER_GENDER, DIALOG_STYLE_LIST,
+        "AIWorld | Gender", "Male\nFemale", "Next", "Back");
+}
 
-    ShowPlayerDialog(
-        playerid,
-        DIALOG_CHARACTER_GENDER,
-        DIALOG_STYLE_LIST,
-        "AIWorld - Gender",
-        "Male\nFemale",
-        "Next",
-        "Back"
-    );
+ShowCharacterAgeMessage(playerid, const feedback[])
+{
+    CharacterCreationStep[playerid] = DIALOG_CHARACTER_AGE;
+    ShowMenuBackdrop(playerid, "Create a character", "Step 3 of 4 - Age");
+    new message[200];
+    format(message, sizeof(message), "{F0CB73}Character age{FFFFFF}\n\nEnter an age from 18 to 80.");
+    if (feedback[0] != EOS)
+    {
+        strcat(message, "\n\n{F5A5A5}", sizeof(message));
+        strcat(message, feedback, sizeof(message));
+    }
+    ShowPlayerDialog(playerid, DIALOG_CHARACTER_AGE, DIALOG_STYLE_INPUT,
+        "AIWorld | Age", message, "Next", "Back");
 }
 
 ShowCharacterAge(playerid)
 {
-    CharacterCreationStep[playerid] = DIALOG_CHARACTER_AGE;
+    ShowCharacterAgeMessage(playerid, "");
+}
 
-    ShowPlayerDialog(
-        playerid,
-        DIALOG_CHARACTER_AGE,
-        DIALOG_STYLE_INPUT,
-        "AIWorld - Age",
-        "Enter your character's age (18 to 80).",
-        "Next",
-        "Back"
-    );
+ShowCharacterReview(playerid, skin)
+{
+    PendingStarterSkin[playerid] = skin;
+    CharacterCreationStep[playerid] = DIALOG_CHARACTER_CONFIRM;
+    ShowMenuBackdrop(playerid, "Review your character", "Confirm to create your character");
+    new message[256], gender[7];
+    if (CharacterGender[playerid] == 0) format(gender, sizeof(gender), "Male");
+    else format(gender, sizeof(gender), "Female");
+    format(message, sizeof(message), "{F0CB73}%s{FFFFFF}\n\nGender: %s\nAge: %d\nAppearance: Style %03d\n\nCreate this character?", CharacterName[playerid], gender, PendingCharacterAge[playerid], skin);
+    ShowPlayerDialog(playerid, DIALOG_CHARACTER_CONFIRM, DIALOG_STYLE_MSGBOX,
+        "AIWorld | Confirm creation", message, "Create", "Back");
 }
 
 SubmitCharacterName(playerid, const name[])
 {
     if (!IsValidCharacterName(name))
     {
-        SendClientMessage(playerid, -1, "Invalid name. Use the First_Last format (3 to 24 characters).");
-        ShowCharacterName(playerid);
+        ShowCharacterNameMessage(playerid, "Invalid name. Use the First_Last format.");
         return 1;
     }
 
@@ -102,8 +117,7 @@ SubmitCharacterName(playerid, const name[])
 
     if (rows > 0)
     {
-        SendClientMessage(playerid, -1, "That name is already used by an account or character.");
-        ShowCharacterName(playerid);
+        ShowCharacterNameMessage(playerid, "That name is already in use.");
         return 1;
     }
 
@@ -116,8 +130,7 @@ SubmitCharacterAge(playerid, const ageText[])
 {
     if (strlen(ageText) != 2 || ageText[0] < '0' || ageText[0] > '9' || ageText[1] < '0' || ageText[1] > '9')
     {
-        SendClientMessage(playerid, -1, "Enter a valid age from 18 to 80.");
-        ShowCharacterAge(playerid);
+        ShowCharacterAgeMessage(playerid, "Enter a valid age from 18 to 80.");
         return 1;
     }
 
@@ -125,8 +138,7 @@ SubmitCharacterAge(playerid, const ageText[])
 
     if (age < 18 || age > 80)
     {
-        SendClientMessage(playerid, -1, "Age must be between 18 and 80.");
-        ShowCharacterAge(playerid);
+        ShowCharacterAgeMessage(playerid, "Age must be between 18 and 80.");
         return 1;
     }
 
@@ -187,8 +199,7 @@ CreateCharacter(playerid, age, skin)
     cache_delete(nameResult);
     if (nameRows > 0)
     {
-        SendClientMessage(playerid, -1, "This name is already used by an account or character. Choose another name.");
-        ShowCharacterName(playerid);
+        ShowCharacterNameMessage(playerid, "This name is already in use. Choose another name.");
         return 1;
     }
 
@@ -225,13 +236,13 @@ CreateCharacter(playerid, age, skin)
 
     SendClientMessage(playerid, -1, "Your character has been created successfully!");
     ResetCharacter(playerid);
-    ShowCharacterSelection(playerid);
+    ShowCharacterSelectionFor(playerid, insertedID);
     return 1;
 }
 
 HandleCharacterDialog(playerid, dialogid, response, listitem, const inputtext[])
 {
-    if (dialogid < DIALOG_CHARACTER_NAME || dialogid > DIALOG_CHARACTER_AGE)
+    if ((dialogid < DIALOG_CHARACTER_NAME || dialogid > DIALOG_CHARACTER_AGE) && dialogid != DIALOG_CHARACTER_CONFIRM)
     {
         return 0;
     }
@@ -245,6 +256,17 @@ HandleCharacterDialog(playerid, dialogid, response, listitem, const inputtext[])
 
     switch (dialogid)
     {
+        case DIALOG_CHARACTER_CONFIRM:
+        {
+            if (!response)
+            {
+                ShowStarterSkins(playerid);
+                return 1;
+            }
+            CloseSelector(playerid);
+            CharacterCreationStep[playerid] = CHARACTER_SKIN_STEP;
+            CreateCharacter(playerid, PendingCharacterAge[playerid], PendingStarterSkin[playerid]);
+        }
         case DIALOG_CHARACTER_NAME:
         {
             if (!response)

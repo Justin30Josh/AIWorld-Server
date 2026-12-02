@@ -18,28 +18,24 @@ bool:CanRegisterUsername(playerid)
     return true;
 }
 
-ShowRegistration(playerid)
+ShowRegistrationMessage(playerid, const feedback[])
 {
     AccountState[playerid] = ACCOUNT_REGISTER;
+    ShowMenuBackdrop(playerid, "Create account", "Your journey starts here");
+    new message[384];
+    format(message, sizeof(message), "{F0CB73}Account: %s{FFFFFF}\n\nChoose a password (8 to 64 characters).\nYour roleplay name is chosen after registration.", AccountName[playerid]);
+    if (feedback[0] != EOS)
+    {
+        strcat(message, "\n\n{F5A5A5}", sizeof(message));
+        strcat(message, feedback, sizeof(message));
+    }
+    ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD,
+        "AIWorld | Create account", message, "Register", "Exit");
+}
 
-    new message[256];
-
-    format(
-        message,
-        sizeof(message),
-        "Welcome to AIWorld, %s!\n\nCreate a password to register your account.\nPassword must contain 8 to 64 characters.",
-        AccountName[playerid]
-    );
-
-    ShowPlayerDialog(
-        playerid,
-        DIALOG_REGISTER,
-        DIALOG_STYLE_PASSWORD,
-        "AIWorld - Registration",
-        message,
-        "Register",
-        "Exit"
-    );
+ShowRegistration(playerid)
+{
+    ShowRegistrationMessage(playerid, "");
 }
 
 RegisterAccount(playerid, const password[])
@@ -49,19 +45,14 @@ RegisterAccount(playerid, const password[])
 
     if (strlen(password) < 8 || strlen(password) > 64)
     {
-        SendClientMessage(
-            playerid,
-            -1,
-            "Password must contain 8 to 64 characters."
-        );
-
-        ShowRegistration(playerid);
+        ShowRegistrationMessage(playerid, "Password must contain 8 to 64 characters.");
         return 1;
     }
 
     if (!ReserveAuthAttempt(playerid, true)) return 1;
 
     AccountState[playerid] = ACCOUNT_PROCESSING;
+    ShowMenuBackdrop(playerid, "Please wait", "Securing your account...");
     PendingAuthJobs++;
 
     if (!bcrypt_hash(

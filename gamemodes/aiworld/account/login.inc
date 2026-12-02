@@ -1,26 +1,22 @@
 
-ShowLogin(playerid)
+ShowLoginMessage(playerid, const feedback[])
 {
     AccountState[playerid] = ACCOUNT_LOGIN;
+    ShowMenuBackdrop(playerid, "Sign in", "Your journey starts here");
+    new message[384];
+    format(message, sizeof(message), "{F0CB73}Account: %s{FFFFFF}\n\nEnter your password to continue.", AccountName[playerid]);
+    if (feedback[0] != EOS)
+    {
+        strcat(message, "\n\n{F5A5A5}", sizeof(message));
+        strcat(message, feedback, sizeof(message));
+    }
+    ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
+        "AIWorld | Sign in", message, "Login", "Exit");
+}
 
-    new message[256];
-
-    format(
-        message,
-        sizeof(message),
-        "Welcome back, %s!\n\nEnter your password to access your account.",
-        AccountName[playerid]
-    );
-
-    ShowPlayerDialog(
-        playerid,
-        DIALOG_LOGIN,
-        DIALOG_STYLE_PASSWORD,
-        "AIWorld - Login",
-        message,
-        "Login",
-        "Exit"
-    );
+ShowLogin(playerid)
+{
+    ShowLoginMessage(playerid, "");
 }
 
 LoginAccount(playerid, const password[])
@@ -30,9 +26,7 @@ LoginAccount(playerid, const password[])
 
     if (strlen(password) < 8 || strlen(password) > 64)
     {
-        SendClientMessage(playerid, -1, "Invalid password.");
-
-        ShowLogin(playerid);
+        ShowLoginMessage(playerid, "Enter a password of 8 to 64 characters.");
         return 1;
     }
 
@@ -45,6 +39,7 @@ LoginAccount(playerid, const password[])
     if (!ReserveAuthAttempt(playerid, false)) return 1;
 
     AccountState[playerid] = ACCOUNT_PROCESSING;
+    ShowMenuBackdrop(playerid, "Please wait", "Securing your account...");
     PendingAuthJobs++;
 
     if (!bcrypt_verify(
@@ -89,13 +84,7 @@ public OnAccountPasswordVerified(playerid, bool:success, session)
             return 1;
         }
 
-        SendClientMessage(
-            playerid,
-            -1,
-            "Incorrect password. Please try again."
-        );
-
-        ShowLogin(playerid);
+        ShowLoginMessage(playerid, "Incorrect password. Please try again.");
         return 1;
     }
 
