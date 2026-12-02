@@ -1,0 +1,10 @@
+* text=auto
+*.pwn text eol=lf
+*.inc text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+.gitignore text eol=lf
+.gitattributes text eol=lf

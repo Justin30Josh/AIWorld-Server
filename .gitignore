@@ -1,26 +1,28 @@
-# Ignore everything by default
+# Allowlist: only project source, safe templates, documentation and tools.
 /*
-
-# Project documentation
 !/.gitignore
+!/.gitattributes
 !/README.txt
 !/PROJECT_CONTEXT.md
 !/CHANGELOG.md
+!/AIWorld_Tools.bat
+!/Export_Source.bat
+!/tools/
+/tools/*
+!/tools/project-tools.sh
 
-# Pawn source code
 !/gamemodes/
 /gamemodes/**
 !/gamemodes/**/
 !/gamemodes/**/*.pwn
 !/gamemodes/**/*.inc
-
-# Private database connection settings
+# Local credentials must never be committed or exported.
 /gamemodes/aiworld/core/settings.inc
 
-# Database schema and migrations
 !/database/
 /database/*
 !/database/aiworld.sql
 !/database/upgrade_existing.sql
 !/database/migrations/
+/database/migrations/*
 !/database/migrations/*.sql
